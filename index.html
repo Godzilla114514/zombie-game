@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>丧尸防御工程</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: #e6e6e6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #ff4757;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+        }
+        
+        .subtitle {
+            color: #70a1ff;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            border: 3px solid #2f3542;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        #gameCanvas {
+            background-color: #f5f5f5;
+            display: block;
+        }
+        
+        .sidebar {
+            background-color: #2f3542;
+            border-radius: 10px;
+            padding: 20px;
+            width: 300px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .panel {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #3d4455;
+        }
+        
+        .panel:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        h2 {
+            color: #70a1ff;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #3d4455;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .stat-item {
+            background-color: #3d4455;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffa502;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a4b0be;
+            margin-top: 5px;
+        }
+        
+        .player-health-container {
+            margin-bottom: 15px;
+        }
+        
+        .health-bar {
+            height: 20px;
+            background-color: #3d4455;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(to right, #ff4757, #ffa502);
+            transition: width 0.3s ease;
+        }
+        
+        .health-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        
+        .weapon-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            background-color: #3d4455;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .weapon-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #2f3542;
+            border-radius: 5px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .weapon-details {
+            flex-grow: 1;
+        }
+        
+        .weapon-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #ffa502;
+        }
+        
+        .ammo-info {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #a4b0be;
+        }
+        
+        .ammo-bar {
+            height: 8px;
+            background-color: #2f3542;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .ammo-fill {
+            height: 100%;
+            background-color: #70a1ff;
+            transition: width 0.3s ease;
+        }
+        
+        .attribute-upgrades {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .attribute-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #3d4455;
+            border: none;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .attribute-btn:hover {
+            background-color: #4b5568;
+        }
+        
+        .attribute-name {
+            font-weight: bold;
+        }
+        
+        .attribute-level {
+            background-color: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .control-btn {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .control-btn:hover {
+            background-color: #ff6b81;
+        }
+        
+        .game-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .game-control-btn {
+            background-color: rgba(47, 53, 66, 0.8);
+            color: white;
+            border: 2px solid #70a1ff;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+        }
+        
+        .game-control-btn:hover {
+            background-color: rgba(112, 161, 255, 0.8);
+            transform: translateY(-2px);
+        }
+        
+        .wave-info {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: rgba(47, 53, 66, 0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+            border: 2px solid #70a1ff;
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .instructions {
+            background-color: #2f3542;
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 20px;
+        }
+        
+        .instructions h2 {
+            color: #ffa502;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .key {
+            display: inline-block;
+            background-color: #3d4455;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 0 3px;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .tip-item {
+            background-color: #3d4455;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #70a1ff;
+        }
+        
+        .tip-title {
+            font-weight: bold;
+            color: #70a1ff;
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 1100px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .sidebar {
+                width: 100%;
+                max-width: 600px;
+            }
+            
+            .game-controls, .wave-info {
+                position: relative;
+                top: 0;
+                right: 0;
+                left: 0;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+            
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>丧尸防御工程</h1>
+            <p class="subtitle">生存射击游戏</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="game-container">
+                <canvas id="gameCanvas" width="800" height="800"></canvas>
+                <div class="game-controls">
+                    <button class="game-control-btn" id="upgradeAttributeBtn">升级属性 (V)</button>
+                    <button class="game-control-btn" id="gamePauseBtn">暂停 (P)</button>
+                </div>
+                <div class="wave-info" id="waveInfo">第1波 | 简单</div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="panel">
+                    <h2>游戏状态</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="waveCount">1</div>
+                            <div class="stat-label">当前波次</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="zombiesLeft">15</div>
+                            <div class="stat-label">剩余丧尸</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="zombiesKilled">0</div>
+                            <div class="stat-label">击杀总数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="attributePoints">0</div>
+                            <div class="stat-label">属性点</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel player-health-container">
+                    <h2>玩家状态</h2>
+                    <div class="health-bar">
+                        <div class="health-fill" id="healthFill" style="width: 100%"></div>
+                    </div>
+                    <div class="health-text">
+                        <span>生命值</span>
+                        <span id="healthText">100 / 100</span>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>当前武器</h2>
+                    <div class="weapon-info">
+                        <div class="weapon-icon" id="currentWeaponIcon">🔫</div>
+                        <div class="weapon-details">
+                            <div class="weapon-name" id="currentWeapon">手枪</div>
+                            <div class="ammo-info">
+                                <span id="ammoText">弹药: 25 / 25</span>
+                                <div class="ammo-bar">
+                                    <div class="ammo-fill" id="ammoFill" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>属性升级</h2>
+                    <div class="attribute-upgrades">
+                        <button class="attribute-btn" id="upgradeFireRate">
+                            <span class="attribute-name">射速</span>
+                            <span class="attribute-level" id="fireRateLevel">1</span>
+                        </button>
+                        <button class="attribute-btn" id="upgradeBullets">
+                            <span class="attribute-name">弹幕数量</span>
+                            <span class="attribute-level" id="bulletsLevel">1</span>
+                        </button>
+                        <button class="attribute-btn" id="upgradeGuns">
+                            <span class="attribute-name">持枪数量</span>
+                            <span class="attribute-level" id="gunsLevel">1</span>
+                        </button>
+                        <button class="attribute-btn" id="upgradeHealth">
+                            <span class="attribute-name">生命值</span>
+                            <span class="attribute-level" id="healthLevel">1</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" id="restartBtn">重新开始</button>
+                    <button class="control-btn" id="helpBtn">游戏帮助</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>基本操作</h2>
+            <p>移动: <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> 或方向键 | 射击: 鼠标左键 | 装填: <span class="key">R</span> | 升级属性: <span class="key">V</span> | 暂停: <span class="key">P</span></p>
+            
+            <div class="tips-grid">
+                <div class="tip-item">
+                    <div class="tip-title">武器系统</div>
+                    <div>击杀丧尸随机掉落武器。初始手枪可装填，其他武器子弹耗尽自动消失。</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-title">属性升级</div>
+                    <div>每击杀50丧尸获得1属性点。</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-title">特殊武器</div>
+                    <div>冲锋枪(超快射速) | 火箭筒(范围秒杀) | 霰弹枪(多发弹丸) | 步枪(高伤害) | 机枪(大弹匣)</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-title">逃生策略</div>
+                    <div>丧尸生成时会留出一面空白区域供玩家逃生，注意观察安全方向。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏主逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 游戏状态
+            let game = {
+                running: true,
+                wave: 1,
+                zombiesInWave: 15,
+                zombiesKilled: 0,
+                zombiesAlive: 0,
+                attributePoints: 0,
+                pause: false,
+                lastTime: 0,
+                gameOver: false,
+                upgradeMode: false,
+                baseWeaponDropChance: 0.15,
+                currentDifficulty: '简单',
+                currentZombieTypes: ['普通'],
+                waveStartTime: 0,
+                waveDuration: 0,
+                spawningNextWave: false,
+                safeSide: 'right'
+            };
+            
+            // 武器定义
+            const weaponDefinitions = {
+                pistol: {
+                    name: '手枪',
+                    icon: '🔫',
+                    baseDamage: 1,
+                    fireRate: 1,
+                    bulletSpeed: 10,
+                    bulletSize: 4,
+                    bulletColor: '#333',
+                    magazineSize: 25,
+                    reloadTime: 1000,
+                    isPermanent: true,
+                    canReload: true
+                },
+                smg: {
+                    name: '冲锋枪',
+                    icon: '🔫',
+                    baseDamage: 0.8,
+                    fireRate: 4.0,
+                    bulletSpeed: 12,
+                    bulletSize: 4,
+                    bulletColor: '#6666FF',
+                    magazineSize: 70,
+                    reloadTime: 1500,
+                    isPermanent: false,
+                    canReload: false
+                },
+                shotgun: {
+                    name: '霰弹枪',
+                    icon: '🔫',
+                    baseDamage: 0.6,
+                    fireRate: 0.8,
+                    bulletSpeed: 8,
+                    bulletSize: 3,
+                    bulletColor: '#8B4513',
+                    magazineSize: 30,
+                    reloadTime: 2000,
+                    pellets: 8,
+                    isPermanent: false,
+                    canReload: false
+                },
+                semi: {
+                    name: '半自动步枪',
+                    icon: '🔫',
+                    baseDamage: 2.5,
+                    fireRate: 2,
+                    bulletSpeed: 18,
+                    bulletSize: 5,
+                    bulletColor: '#006400',
+                    magazineSize: 60,
+                    reloadTime: 2000,
+                    isPermanent: false,
+                    canReload: false
+                },
+                machinegun: {
+                    name: '机枪',
+                    icon: '🔫',
+                    baseDamage: 2.0,
+                    fireRate: 3.0,
+                    bulletSpeed: 20,
+                    bulletSize: 6,
+                    bulletColor: '#FF8C00',
+                    magazineSize: 180,
+                    reloadTime: 3000,
+                    isPermanent: false,
+                    canReload: false
+                },
+                rocket: {
+                    name: '火箭筒',
+                    icon: '🚀',
+                    baseDamage: 999,
+                    fireRate: 0.3,
+                    bulletSpeed: 8,
+                    bulletSize: 12,
+                    bulletColor: '#FF0000',
+                    magazineSize: 5,
+                    reloadTime: 4000,
+                    explosionRadius: 120,
+                    isPermanent: false,
+                    canReload: false
+                }
+            };
+            
+            // 玩家属性
+            const player = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                width: 20,
+                height: 30,
+                speed: 5,
+                colorTop: '#000000',
+                colorBottom: '#FFFFFF',
+                direction: 0,
+                guns: 1,
+                fireRateMultiplier: 1,
+                bulletsPerShot: 1,
+                lastShotTime: 0,
+                currentWeapon: 'pistol',
+                currentAmmo: 25,
+                isReloading: false,
+                reloadStartTime: 0,
+                health: 100,
+                maxHealth: 100,
+                fireRateLevel: 1,
+                bulletsLevel: 1,
+                gunsLevel: 1,
+                healthLevel: 1
+            };
+            
+            // 子弹数组
+            let bullets = [];
+            
+            // 丧尸数组
+            let zombies = [];
+            
+            // 武器掉落物数组
+            let weaponDrops = [];
+            
+            // 爆炸效果数组
+            let explosions = [];
+            
+            // 控制状态
+            const keys = {};
+            const mouse = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                down: false
+            };
+            
+            // 肉鸽波次配置
+            const roguelikeWaves = [
+                { difficulty: '简单', minZombies: 15, maxZombies: 20, zombieTypes: ['普通'], speedMultiplier: 0.7, healthMultiplier: 0.5 },
+                { difficulty: '简单', minZombies: 18, maxZombies: 25, zombieTypes: ['普通', '快速'], speedMultiplier: 0.8, healthMultiplier: 0.5 },
+                { difficulty: '简单', minZombies: 22, maxZombies: 30, zombieTypes: ['普通', '强壮'], speedMultiplier: 0.7, healthMultiplier: 0.6 },
+                { difficulty: '中等', minZombies: 25, maxZombies: 35, zombieTypes: ['普通', '快速', '强壮'], speedMultiplier: 0.8, healthMultiplier: 0.8 },
+                { difficulty: '中等', minZombies: 30, maxZombies: 40, zombieTypes: ['快速', '强壮'], speedMultiplier: 0.9, healthMultiplier: 0.9 },
+                { difficulty: '中等', minZombies: 35, maxZombies: 45, zombieTypes: ['普通', '快速', '强壮', '装甲'], speedMultiplier: 0.8, healthMultiplier: 1.0 },
+                { difficulty: '困难', minZombies: 40, maxZombies: 55, zombieTypes: ['快速', '强壮', '装甲'], speedMultiplier: 1.0, healthMultiplier: 1.3 },
+                { difficulty: '困难', minZombies: 45, maxZombies: 60, zombieTypes: ['强壮', '装甲', '精英'], speedMultiplier: 0.9, healthMultiplier: 1.5 },
+                { difficulty: '困难', minZombies: 50, maxZombies: 70, zombieTypes: ['快速', '装甲', '精英'], speedMultiplier: 1.1, healthMultiplier: 1.8 },
+                { difficulty: '极难', minZombies: 60, maxZombies: 80, zombieTypes: ['强壮', '装甲', '精英', 'Boss'], speedMultiplier: 1.0, healthMultiplier: 2.0 },
+                { difficulty: '极难', minZombies: 70, maxZombies: 90, zombieTypes: ['装甲', '精英', 'Boss'], speedMultiplier: 1.1, healthMultiplier: 2.5 },
+                { difficulty: '极难', minZombies: 80, maxZombies: 110, zombieTypes: ['精英', 'Boss'], speedMultiplier: 1.3, healthMultiplier: 3.0 }
+            ];
+            
+            // 初始化游戏
+            function init() {
+                game.wave = 1;
+                game.zombiesInWave = 15;
+                game.zombiesKilled = 0;
+                game.zombiesAlive = 0;
+                game.attributePoints = 0;
+                game.gameOver = false;
+                game.upgradeMode = false;
+                game.pause = false;
+                game.currentDifficulty = '简单';
+                game.currentZombieTypes = ['普通'];
+                game.waveStartTime = Date.now();
+                game.spawningNextWave = false;
+                determineSafeSide();
+                
+                player.x = canvas.width / 2;
+                player.y = canvas.height / 2;
+                player.guns = 1;
+                player.fireRateMultiplier = 1;
+                player.bulletsPerShot = 1;
+                player.currentWeapon = 'pistol';
+                player.currentAmmo = weaponDefinitions.pistol.magazineSize;
+                player.isReloading = false;
+                player.health = 100;
+                player.maxHealth = 100;
+                player.fireRateLevel = 1;
+                player.bulletsLevel = 1;
+                player.gunsLevel = 1;
+                player.healthLevel = 1;
+                
+                bullets = [];
+                zombies = [];
+                weaponDrops = [];
+                explosions = [];
+                
+                spawnRoguelikeWave();
+                
+                updateUI();
+                
+                document.getElementById('gamePauseBtn').textContent = '暂停 (P)';
+            }
+            
+            // 确定安全方向
+            function determineSafeSide() {
+                if (player.x < canvas.width / 2) {
+                    game.safeSide = 'right';
+                } else {
+                    game.safeSide = 'left';
+                }
+            }
+            
+            // 生成肉鸽波次丧尸
+            function spawnRoguelikeWave() {
+                game.spawningNextWave = false;
+                zombies = [];
+                
+                determineSafeSide();
+                
+                let waveConfig;
+                if (game.wave <= roguelikeWaves.length) {
+                    waveConfig = roguelikeWaves[game.wave - 1];
+                } else {
+                    const lastConfig = roguelikeWaves[roguelikeWaves.length - 1];
+                    const extraWaves = game.wave - roguelikeWaves.length;
+                    waveConfig = {
+                        difficulty: '极限',
+                        minZombies: lastConfig.minZombies + Math.floor(extraWaves * 5),
+                        maxZombies: lastConfig.maxZombies + Math.floor(extraWaves * 8),
+                        zombieTypes: ['快速', '装甲', '精英', 'Boss'],
+                        speedMultiplier: lastConfig.speedMultiplier + extraWaves * 0.05,
+                        healthMultiplier: lastConfig.healthMultiplier + extraWaves * 0.2
+                    };
+                }
+                
+                game.currentDifficulty = waveConfig.difficulty;
+                game.currentZombieTypes = [...waveConfig.zombieTypes];
+                
+                game.zombiesInWave = Math.floor(Math.random() * (waveConfig.maxZombies - waveConfig.minZombies + 1)) + waveConfig.minZombies;
+                game.zombiesAlive = game.zombiesInWave;
+                
+                document.getElementById('waveInfo').textContent = 
+                    `第${game.wave}波 | ${waveConfig.difficulty}`;
+                
+                for (let i = 0; i < game.zombiesInWave; i++) {
+                    spawnZombie(waveConfig);
+                }
+                
+                game.waveStartTime = Date.now();
+            }
+            
+            // 生成单个丧尸
+            function spawnZombie(waveConfig) {
+                let side;
+                
+                do {
+                    side = Math.floor(Math.random() * 4);
+                } while (
+                    (game.safeSide === 'top' && side === 0) ||
+                    (game.safeSide === 'right' && side === 1) ||
+                    (game.safeSide === 'bottom' && side === 2) ||
+                    (game.safeSide === 'left' && side === 3)
+                );
+                
+                let x, y;
+                
+                switch(side) {
+                    case 0:
+                        x = Math.random() * canvas.width;
+                        y = -30;
+                        break;
+                    case 1:
+                        x = canvas.width + 30;
+                        y = Math.random() * canvas.height;
+                        break;
+                    case 2:
+                        x = Math.random() * canvas.width;
+                        y = canvas.height + 30;
+                        break;
+                    case 3:
+                        x = -30;
+                        y = Math.random() * canvas.height;
+                        break;
+                }
+                
+                const zombieType = waveConfig.zombieTypes[Math.floor(Math.random() * waveConfig.zombieTypes.length)];
+                
+                let colorVariant = '#00AA00';
+                let typeMultiplier = 1.0;
+                let speedTypeMultiplier = 0.8;
+                
+                switch(zombieType) {
+                    case '快速':
+                        colorVariant = '#00FF00';
+                        typeMultiplier = 0.5;
+                        speedTypeMultiplier = 1.3;
+                        break;
+                    case '强壮':
+                        colorVariant = '#008800';
+                        typeMultiplier = 1.0;
+                        speedTypeMultiplier = 0.6;
+                        break;
+                    case '装甲':
+                        colorVariant = '#555555';
+                        typeMultiplier = 1.5;
+                        speedTypeMultiplier = 0.5;
+                        break;
+                    case '精英':
+                        colorVariant = '#FF4500';
+                        typeMultiplier = 2.0;
+                        speedTypeMultiplier = 0.9;
+                        break;
+                    case 'Boss':
+                        colorVariant = '#8B0000';
+                        typeMultiplier = 5.0;
+                        speedTypeMultiplier = 0.7;
+                        break;
+                }
+                
+                const baseHealth = 1 + Math.floor(game.wave / 3);
+                const baseSpeed = 0.5;
+                const speed = baseSpeed * (1 + game.wave * 0.03) * waveConfig.speedMultiplier * speedTypeMultiplier;
+                
+                zombies.push({
+                    x: x,
+                    y: y,
+                    width: zombieType === 'Boss' ? 30 : 20,
+                    height: zombieType === 'Boss' ? 40 : 30,
+                    colorTop: '#000000',
+                    colorBottom: colorVariant,
+                    speed: speed,
+                    health: baseHealth * waveConfig.healthMultiplier * typeMultiplier,
+                    maxHealth: baseHealth * waveConfig.healthMultiplier * typeMultiplier,
+                    damage: zombieType === 'Boss' ? 20 : zombieType === '精英' ? 15 : 10,
+                    zombieType: zombieType,
+                    lastAttackTime: 0,
+                    attackCooldown: 1000
+                });
+            }
+            
+            // 计算武器掉落概率
+            function getWeaponDropChance() {
+                return Math.min(0.5, game.baseWeaponDropChance + (game.wave * 0.005));
+            }
+            
+            // 生成武器掉落
+            function spawnWeaponDrop(x, y) {
+                let weaponProbabilities = [
+                    { type: 'smg', weight: 30 },
+                    { type: 'shotgun', weight: 25 },
+                    { type: 'semi', weight: 20 },
+                    { type: 'machinegun', weight: 15 },
+                    { type: 'rocket', weight: 10 }
+                ];
+                
+                const totalWeight = weaponProbabilities.reduce((sum, wp) => sum + wp.weight, 0);
+                let random = Math.random() * totalWeight;
+                
+                let selectedWeapon = 'smg';
+                for (const wp of weaponProbabilities) {
+                    if (random < wp.weight) {
+                        selectedWeapon = wp.type;
+                        break;
+                    }
+                    random -= wp.weight;
+                }
+                
+                weaponDrops.push({
+                    x: x,
+                    y: y,
+                    type: selectedWeapon,
+                    width: 15,
+                    height: 15,
+                    color: getWeaponDropColor(selectedWeapon),
+                    lifetime: 15000,
+                    spawnTime: Date.now()
+                });
+            }
+            
+            // 获取武器掉落颜色
+            function getWeaponDropColor(weaponType) {
+                const colors = {
+                    'smg': '#6666FF',
+                    'shotgun': '#8B4513',
+                    'semi': '#006400',
+                    'machinegun': '#FF8C00',
+                    'rocket': '#FF0000'
+                };
+                return colors[weaponType] || '#FFFFFF';
+            }
+            
+            // 创建爆炸效果
+            function createExplosion(x, y, radius) {
+                explosions.push({
+                    x: x,
+                    y: y,
+                    radius: 0,
+                    maxRadius: radius,
+                    alpha: 1.0,
+                    duration: 500,
+                    startTime: Date.now()
+                });
+            }
+            
+            // 绘制爆炸效果
+            function drawExplosions() {
+                const now = Date.now();
+                
+                for (let i = explosions.length - 1; i >= 0; i--) {
+                    const explosion = explosions[i];
+                    const elapsed = now - explosion.startTime;
+                    const progress = elapsed / explosion.duration;
+                    
+                    if (progress >= 1) {
+                        explosions.splice(i, 1);
+                        continue;
+                    }
+                    
+                    explosion.radius = explosion.maxRadius * Math.min(1, progress * 1.5);
+                    explosion.alpha = 1 - progress;
+                    
+                    ctx.beginPath();
+                    ctx.arc(explosion.x, explosion.y, explosion.radius, 0, Math.PI * 2);
+                    
+                    const gradient = ctx.createRadialGradient(
+                        explosion.x, explosion.y, 0,
+                        explosion.x, explosion.y, explosion.radius
+                    );
+                    gradient.addColorStop(0, `rgba(255, 100, 0, ${explosion.alpha})`);
+                    gradient.addColorStop(0.7, `rgba(255, 200, 0, ${explosion.alpha * 0.5})`);
+                    gradient.addColorStop(1, `rgba(255, 50, 0, 0)`);
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(explosion.x, explosion.y, explosion.radius * 0.8, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${explosion.alpha * 0.7})`;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            }
+            
+            // 绘制玩家
+            function drawPlayer() {
+                ctx.fillStyle = player.colorBottom;
+                ctx.fillRect(
+                    player.x - player.width/2,
+                    player.y - player.height/2 + player.height/2,
+                    player.width,
+                    player.height/2
+                );
+                
+                ctx.fillStyle = player.colorTop;
+                ctx.fillRect(
+                    player.x - player.width/2,
+                    player.y - player.height/2,
+                    player.width,
+                    player.height/2
+                );
+                
+                const weapon = weaponDefinitions[player.currentWeapon];
+                ctx.strokeStyle = player.currentWeapon === 'rocket' ? '#FF0000' : '#FF0000';
+                ctx.lineWidth = player.currentWeapon === 'rocket' ? 3 : 2;
+                ctx.beginPath();
+                ctx.moveTo(player.x, player.y);
+                ctx.lineTo(
+                    player.x + Math.cos(player.direction) * 40,
+                    player.y + Math.sin(player.direction) * 40
+                );
+                ctx.stroke();
+                
+                if (player.guns > 1) {
+                    const angleOffset = 0.3;
+                    for (let i = 1; i < player.guns; i++) {
+                        const offset = i % 2 === 0 ? angleOffset * (i/2) : -angleOffset * Math.ceil(i/2);
+                        ctx.beginPath();
+                        ctx.moveTo(player.x, player.y);
+                        ctx.lineTo(
+                            player.x + Math.cos(player.direction + offset) * 40,
+                            player.y + Math.sin(player.direction + offset) * 40
+                        );
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            // 绘制丧尸
+            function drawZombies() {
+                zombies.forEach(zombie => {
+                    ctx.fillStyle = zombie.colorBottom;
+                    ctx.fillRect(
+                        zombie.x - zombie.width/2,
+                        zombie.y - zombie.height/2 + zombie.height/2,
+                        zombie.width,
+                        zombie.height/2
+                    );
+                    
+                    ctx.fillStyle = zombie.colorTop;
+                    ctx.fillRect(
+                        zombie.x - zombie.width/2,
+                        zombie.y - zombie.height/2,
+                        zombie.width,
+                        zombie.height/2
+                    );
+                    
+                    if (zombie.zombieType === 'Boss') {
+                        ctx.fillStyle = '#FFD700';
+                        ctx.beginPath();
+                        ctx.moveTo(zombie.x - 10, zombie.y - zombie.height/2 - 5);
+                        ctx.lineTo(zombie.x - 5, zombie.y - zombie.height/2 - 15);
+                        ctx.lineTo(zombie.x, zombie.y - zombie.height/2 - 5);
+                        ctx.lineTo(zombie.x + 5, zombie.y - zombie.height/2 - 15);
+                        ctx.lineTo(zombie.x + 10, zombie.y - zombie.height/2 - 5);
+                        ctx.fill();
+                    } else if (zombie.zombieType === '精英') {
+                        ctx.fillStyle = '#FF4500';
+                        ctx.fillRect(zombie.x - zombie.width/2 - 5, zombie.y - 10, 5, 8);
+                        ctx.fillRect(zombie.x + zombie.width/2, zombie.y - 10, 5, 8);
+                    }
+                    
+                    const healthWidth = zombie.zombieType === 'Boss' ? 50 : 30;
+                    const healthHeight = 4;
+                    const healthX = zombie.x - healthWidth/2;
+                    const healthY = zombie.y - zombie.height/2 - 10;
+                    
+                    ctx.fillStyle = '#333';
+                    ctx.fillRect(healthX, healthY, healthWidth, healthHeight);
+                    
+                    const healthPercent = zombie.health / zombie.maxHealth;
+                    ctx.fillStyle = healthPercent > 0.5 ? '#00AA00' : healthPercent > 0.25 ? '#FFA500' : '#FF0000';
+                    ctx.fillRect(healthX, healthY, healthWidth * healthPercent, healthHeight);
+                });
+            }
+            
+            // 绘制子弹
+            function drawBullets() {
+                bullets.forEach(bullet => {
+                    if (bullet.weaponType === 'rocket') {
+                        ctx.beginPath();
+                        ctx.moveTo(bullet.x, bullet.y);
+                        ctx.lineTo(
+                            bullet.x - Math.cos(bullet.direction) * 20,
+                            bullet.y - Math.sin(bullet.direction) * 20
+                        );
+                        ctx.strokeStyle = 'rgba(255, 100, 0, 0.7)';
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+                        
+                        ctx.fillStyle = bullet.color;
+                        ctx.beginPath();
+                        ctx.arc(bullet.x, bullet.y, bullet.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.arc(
+                            bullet.x - Math.cos(bullet.direction) * bullet.size * 0.3,
+                            bullet.y - Math.sin(bullet.direction) * bullet.size * 0.3,
+                            bullet.size * 0.5, 0, Math.PI * 2
+                        );
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = bullet.color;
+                        ctx.beginPath();
+                        ctx.arc(bullet.x, bullet.y, bullet.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+            }
+            
+            // 绘制武器掉落
+            function drawWeaponDrops() {
+                const now = Date.now();
+                
+                for (let i = weaponDrops.length - 1; i >= 0; i--) {
+                    const drop = weaponDrops[i];
+                    
+                    if (now - drop.spawnTime > drop.lifetime) {
+                        weaponDrops.splice(i, 1);
+                        continue;
+                    }
+                    
+                    ctx.fillStyle = drop.color;
+                    ctx.beginPath();
+                    ctx.arc(drop.x, drop.y, drop.width, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(weaponDefinitions[drop.type].icon, drop.x, drop.y);
+                }
+            }
+            
+            // 绘制地图网格
+            function drawGrid() {
+                const gridSize = 50;
+                const gridColor = '#DDD';
+                
+                ctx.strokeStyle = gridColor;
+                ctx.lineWidth = 1;
+                
+                for (let x = 0; x <= canvas.width; x += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                for (let y = 0; y <= canvas.height; y += gridSize) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+            }
+            
+            // 更新玩家方向
+            function updatePlayerDirection() {
+                const dx = mouse.x - player.x;
+                const dy = mouse.y - player.y;
+                player.direction = Math.atan2(dy, dx);
+            }
+            
+            // 玩家射击
+            function shoot() {
+                const weapon = weaponDefinitions[player.currentWeapon];
+                
+                if (player.isReloading) return;
+                
+                if (player.currentAmmo <= 0) {
+                    if (weapon.canReload) {
+                        startReload();
+                    } else {
+                        player.currentWeapon = 'pistol';
+                        player.currentAmmo = weaponDefinitions.pistol.magazineSize;
+                        updateUI();
+                    }
+                    return;
+                }
+                
+                const now = Date.now();
+                const actualFireRate = weapon.fireRate * player.fireRateMultiplier;
+                const timeBetweenShots = 1000 / actualFireRate;
+                
+                if (now - player.lastShotTime > timeBetweenShots) {
+                    player.lastShotTime = now;
+                    
+                    player.currentAmmo--;
+                    
+                    const angles = [0];
+                    if (player.guns > 1) {
+                        const angleOffset = 0.15;
+                        for (let i = 1; i < player.guns; i++) {
+                            const offset = i % 2 === 0 ? angleOffset * (i/2) : -angleOffset * Math.ceil(i/2);
+                            angles.push(offset);
+                        }
+                    }
+                    
+                    angles.forEach(angleOffset => {
+                        if (player.currentWeapon === 'shotgun') {
+                            for (let i = 0; i < weapon.pellets; i++) {
+                                const spread = (Math.random() - 0.5) * 0.5;
+                                const bulletDirection = player.direction + angleOffset + spread;
+                                
+                                bullets.push({
+                                    x: player.x + Math.cos(bulletDirection) * 20,
+                                    y: player.y + Math.sin(bulletDirection) * 20,
+                                    dx: Math.cos(bulletDirection) * weapon.bulletSpeed,
+                                    dy: Math.sin(bulletDirection) * weapon.bulletSpeed,
+                                    size: weapon.bulletSize,
+                                    color: weapon.bulletColor,
+                                    damage: weapon.baseDamage,
+                                    weaponType: player.currentWeapon,
+                                    direction: bulletDirection
+                                });
+                            }
+                        } else {
+                            for (let i = 0; i < player.bulletsPerShot; i++) {
+                                let spread = 0;
+                                if (player.currentWeapon !== 'rocket') {
+                                    spread = (Math.random() - 0.5) * 0.1;
+                                }
+                                
+                                const bulletDirection = player.direction + angleOffset + spread;
+                                
+                                bullets.push({
+                                    x: player.x + Math.cos(bulletDirection) * 20,
+                                    y: player.y + Math.sin(bulletDirection) * 20,
+                                    dx: Math.cos(bulletDirection) * weapon.bulletSpeed,
+                                    dy: Math.sin(bulletDirection) * weapon.bulletSpeed,
+                                    size: weapon.bulletSize,
+                                    color: weapon.bulletColor,
+                                    damage: weapon.baseDamage,
+                                    weaponType: player.currentWeapon,
+                                    direction: bulletDirection
+                                });
+                            }
+                        }
+                    });
+                    
+                    updateAmmoUI();
+                }
+            }
+            
+            // 开始装填
+            function startReload() {
+                if (player.isReloading || player.currentAmmo === weaponDefinitions[player.currentWeapon].magazineSize) {
+                    return;
+                }
+                
+                if (!weaponDefinitions[player.currentWeapon].canReload) return;
+                
+                player.isReloading = true;
+                player.reloadStartTime = Date.now();
+            }
+            
+            // 完成装填
+            function finishReload() {
+                const weapon = weaponDefinitions[player.currentWeapon];
+                player.currentAmmo = weapon.magazineSize;
+                player.isReloading = false;
+                updateAmmoUI();
+            }
+            
+            // 更新装填状态
+            function updateReload() {
+                if (player.isReloading) {
+                    const weapon = weaponDefinitions[player.currentWeapon];
+                    const now = Date.now();
+                    const reloadProgress = (now - player.reloadStartTime) / weapon.reloadTime;
+                    
+                    if (reloadProgress >= 1) {
+                        finishReload();
+                    }
+                }
+            }
+            
+            // 检查玩家是否捡起武器掉落
+            function checkWeaponPickup() {
+                const playerRadius = player.width / 2;
+                
+                for (let i = weaponDrops.length - 1; i >= 0; i--) {
+                    const drop = weaponDrops[i];
+                    const dropRadius = drop.width;
+                    
+                    const dx = player.x - drop.x;
+                    const dy = player.y - drop.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < playerRadius + dropRadius + 15) {
+                        player.currentWeapon = drop.type;
+                        player.currentAmmo = weaponDefinitions[drop.type].magazineSize;
+                        player.isReloading = false;
+                        
+                        weaponDrops.splice(i, 1);
+                        
+                        updateUI();
+                        break;
+                    }
+                }
+            }
+            
+            // 更新子弹
+            function updateBullets() {
+                const now = Date.now();
+                
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    const bullet = bullets[i];
+                    
+                    bullet.x += bullet.dx;
+                    bullet.y += bullet.dy;
+                    
+                    if (bullet.x < -bullet.size || bullet.x > canvas.width + bullet.size ||
+                        bullet.y < -bullet.size || bullet.y > canvas.height + bullet.size) {
+                        bullets.splice(i, 1);
+                        continue;
+                    }
+                    
+                    let hit = false;
+                    for (let j = zombies.length - 1; j >= 0; j--) {
+                        const zombie = zombies[j];
+                        
+                        const dx = bullet.x - zombie.x;
+                        const dy = bullet.y - zombie.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < bullet.size + zombie.width/2) {
+                            if (bullet.weaponType === 'rocket') {
+                                createExplosion(bullet.x, bullet.y, weaponDefinitions.rocket.explosionRadius);
+                                
+                                for (let k = zombies.length - 1; k >= 0; k--) {
+                                    const affectedZombie = zombies[k];
+                                    const affectedDx = bullet.x - affectedZombie.x;
+                                    const affectedDy = bullet.y - affectedZombie.y;
+                                    const affectedDistance = Math.sqrt(affectedDx * affectedDx + affectedDy * affectedDy);
+                                    
+                                    if (affectedDistance < weaponDefinitions.rocket.explosionRadius) {
+                                        if (Math.random() < getWeaponDropChance() * 1.5) {
+                                            spawnWeaponDrop(affectedZombie.x, affectedZombie.y);
+                                        }
+                                        
+                                        zombies.splice(k, 1);
+                                        game.zombiesKilled++;
+                                        game.zombiesAlive--;
+                                        
+                                        checkAttributePointGain();
+                                    }
+                                }
+                                
+                                bullets.splice(i, 1);
+                                hit = true;
+                                break;
+                            } else {
+                                zombie.health -= bullet.damage;
+                                
+                                if (zombie.health <= 0) {
+                                    if (Math.random() < getWeaponDropChance()) {
+                                        spawnWeaponDrop(zombie.x, zombie.y);
+                                    }
+                                    
+                                    zombies.splice(j, 1);
+                                    game.zombiesKilled++;
+                                    game.zombiesAlive--;
+                                    
+                                    checkAttributePointGain();
+                                }
+                                
+                                bullets.splice(i, 1);
+                                hit = true;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (hit) break;
+                }
+            }
+            
+            // 检查是否获得属性点
+            function checkAttributePointGain() {
+                const oldAttributePoints = game.attributePoints;
+                
+                if (game.zombiesKilled % 50 === 0) {
+                    game.attributePoints++;
+                    
+                    if (game.attributePoints > oldAttributePoints) {
+                        player.maxHealth += 10;
+                        player.health += 10;
+                        player.healthLevel = Math.floor(player.maxHealth / 10);
+                        
+                        updateUI();
+                    }
+                    
+                    updateUI();
+                }
+            }
+            
+            // 更新丧尸
+            function updateZombies() {
+                zombies.forEach(zombie => {
+                    const dx = player.x - zombie.x;
+                    const dy = player.y - zombie.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance > 0) {
+                        zombie.x += (dx / distance) * zombie.speed;
+                        zombie.y += (dy / distance) * zombie.speed;
+                    }
+                    
+                    const playerDx = player.x - zombie.x;
+                    const playerDy = player.y - zombie.y;
+                    const playerDistance = Math.sqrt(playerDx * playerDx + playerDy * playerDy);
+                    
+                    if (playerDistance < player.width/2 + zombie.width/2) {
+                        const now = Date.now();
+                        if (now - zombie.lastAttackTime > zombie.attackCooldown) {
+                            player.health -= zombie.damage;
+                            zombie.lastAttackTime = now;
+                            
+                            updateHealthUI();
+                            
+                            if (player.health <= 0) {
+                                game.gameOver = true;
+                            }
+                        }
+                    }
+                });
+                
+                if (zombies.length === 0 && !game.gameOver && !game.spawningNextWave) {
+                    game.spawningNextWave = true;
+                    game.wave++;
+                    
+                    game.waveDuration = Date.now() - game.waveStartTime;
+                    
+                    setTimeout(() => {
+                        spawnRoguelikeWave();
+                        updateUI();
+                    }, 1500);
+                }
+            }
+            
+            // 更新玩家位置
+            function updatePlayer() {
+                let moveX = 0;
+                let moveY = 0;
+                
+                if (keys['w'] || keys['ArrowUp']) moveY -= 1;
+                if (keys['s'] || keys['ArrowDown']) moveY += 1;
+                if (keys['a'] || keys['ArrowLeft']) moveX -= 1;
+                if (keys['d'] || keys['ArrowRight']) moveX += 1;
+                
+                if (moveX !== 0 && moveY !== 0) {
+                    moveX *= 0.7071;
+                    moveY *= 0.7071;
+                }
+                
+                player.x += moveX * player.speed;
+                player.y += moveY * player.speed;
+                
+                player.x = Math.max(player.width/2, Math.min(canvas.width - player.width/2, player.x));
+                player.y = Math.max(player.height/2, Math.min(canvas.height - player.height/2, player.y));
+                
+                if (mouse.down) {
+                    shoot();
+                }
+                
+                updateReload();
+                
+                checkWeaponPickup();
+            }
+            
+            // 绘制属性升级界面
+            function drawUpgradeSelection() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#70a1ff';
+                ctx.font = 'bold 48px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('升级属性', canvas.width / 2, 100);
+                
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '24px Arial';
+                ctx.fillText('按ESC返回游戏', canvas.width / 2, 150);
+                ctx.fillText(`可用属性点: ${game.attributePoints}`, canvas.width / 2, 190);
+                
+                const attributes = [
+                    {name: '射速', level: player.fireRateLevel, value: player.fireRateMultiplier.toFixed(1), desc: '每次升级增加0.5射速', icon: '⚡'},
+                    {name: '弹幕数量', level: player.bulletsLevel, value: player.bulletsPerShot, desc: '增加每次射击的子弹数', icon: '🔢'},
+                    {name: '持枪数量', level: player.gunsLevel, value: player.guns, desc: '同时使用多把枪射击', icon: '🔫'},
+                    {name: '生命值', level: player.healthLevel, value: player.maxHealth, desc: '每属性点自动加10生命值', icon: '❤️'}
+                ];
+                
+                const attributeY = 200;
+                const attributeWidth = 350;
+                const attributeHeight = 90;
+                const spacing = 15;
+                
+                for (let i = 0; i < attributes.length; i++) {
+                    const x = (canvas.width - attributeWidth) / 2;
+                    const y = attributeY + i * (attributeHeight + spacing);
+                    
+                    ctx.fillStyle = '#3d4455';
+                    ctx.fillRect(x, y, attributeWidth, attributeHeight);
+                    
+                    ctx.fillStyle = '#FFA502';
+                    ctx.font = '32px Arial';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(attributes[i].icon, x + 15, y + 45);
+                    
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 20px Arial';
+                    ctx.fillText(attributes[i].name, x + 60, y + 30);
+                    
+                    ctx.font = '14px Arial';
+                    ctx.fillStyle = '#a4b0be';
+                    ctx.fillText(attributes[i].desc, x + 60, y + 55);
+                    
+                    ctx.font = '16px Arial';
+                    ctx.fillStyle = '#70a1ff';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`等级: ${attributes[i].level}`, x + attributeWidth - 15, y + 30);
+                    ctx.fillText(`当前: ${attributes[i].value}`, x + attributeWidth - 15, y + 55);
+                    
+                    const upgradeBtnX = x + attributeWidth - 140;
+                    const upgradeBtnY = y + 60;
+                    const upgradeBtnWidth = 120;
+                    const upgradeBtnHeight = 25;
+                    
+                    const canUpgrade = game.attributePoints > 0;
+                    
+                    ctx.fillStyle = canUpgrade ? '#3742fa' : '#2a2e3a';
+                    ctx.fillRect(upgradeBtnX, upgradeBtnY, upgradeBtnWidth, upgradeBtnHeight);
+                    
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '16px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(canUpgrade ? '升级 (1点)' : '需要属性点', upgradeBtnX + upgradeBtnWidth / 2, upgradeBtnY + 18);
+                    
+                    if (!window.upgradeRects) window.upgradeRects = [];
+                    window.upgradeRects[i] = {
+                        x: upgradeBtnX, 
+                        y: upgradeBtnY, 
+                        width: upgradeBtnWidth, 
+                        height: upgradeBtnHeight,
+                        canUpgrade
+                    };
+                }
+            }
+            
+            // 绘制游戏
+            function drawGame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                drawGrid();
+                drawExplosions();
+                drawWeaponDrops();
+                drawBullets();
+                drawZombies();
+                drawPlayer();
+                
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'left';
+                ctx.fillText(`波次: ${game.wave}`, 10, 25);
+                ctx.fillText(`击杀: ${game.zombiesKilled}`, 10, 50);
+                ctx.fillText(`生命: ${Math.max(0, player.health)}/${player.maxHealth}`, 10, 75);
+                ctx.fillText(`武器: ${weaponDefinitions[player.currentWeapon].name}`, 10, 100);
+                
+                if (player.isReloading) {
+                    ctx.fillStyle = '#FFA500';
+                    ctx.font = 'bold 20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('装填中...', canvas.width / 2, canvas.height - 30);
+                } else if (player.currentAmmo === 0 && !weaponDefinitions[player.currentWeapon].canReload) {
+                    ctx.fillStyle = '#FF4757';
+                    ctx.font = 'bold 20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('武器弹药耗尽！', canvas.width / 2, canvas.height - 30);
+                } else if (player.currentAmmo === 0) {
+                    ctx.fillStyle = '#FF4757';
+                    ctx.font = 'bold 20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('按 R 装填', canvas.width / 2, canvas.height - 30);
+                }
+                
+                if (game.upgradeMode) {
+                    drawUpgradeSelection();
+                }
+                
+                if (game.gameOver) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = '#FF4757';
+                    ctx.font = 'bold 60px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('游戏结束', canvas.width / 2, canvas.height / 2 - 80);
+                    
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = 'bold 30px Arial';
+                    ctx.fillText(`波次: ${game.wave}`, canvas.width / 2, canvas.height / 2 - 20);
+                    ctx.fillText(`击杀: ${game.zombiesKilled}`, canvas.width / 2, canvas.height / 2 + 20);
+                    ctx.fillText(`最终得分: ${game.zombiesKilled * 10 + game.wave * 100}`, canvas.width / 2, canvas.height / 2 + 60);
+                    
+                    ctx.font = '24px Arial';
+                    ctx.fillText('点击重新开始游戏', canvas.width / 2, canvas.height / 2 + 120);
+                }
+                
+                if (game.pause && !game.upgradeMode && !game.gameOver) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    ctx.fillStyle = '#70a1ff';
+                    ctx.font = 'bold 60px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('游戏暂停', canvas.width / 2, canvas.height / 2 - 60);
+                    
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '24px Arial';
+                    ctx.fillText('按P键继续游戏', canvas.width / 2, canvas.height / 2 + 10);
+                    ctx.fillText('按V键升级属性', canvas.width / 2, canvas.height / 2 + 50);
+                }
+            }
+            
+            // 更新UI
+            function updateUI() {
+                document.getElementById('waveCount').textContent = game.wave;
+                document.getElementById('zombiesLeft').textContent = game.zombiesAlive;
+                document.getElementById('zombiesKilled').textContent = game.zombiesKilled;
+                document.getElementById('attributePoints').textContent = game.attributePoints;
+                
+                const weapon = weaponDefinitions[player.currentWeapon];
+                document.getElementById('currentWeapon').textContent = weapon.name;
+                document.getElementById('currentWeaponIcon').textContent = weapon.icon;
+                
+                document.getElementById('fireRateLevel').textContent = player.fireRateLevel;
+                document.getElementById('bulletsLevel').textContent = player.bulletsLevel;
+                document.getElementById('gunsLevel').textContent = player.gunsLevel;
+                document.getElementById('healthLevel').textContent = player.healthLevel;
+                
+                updateHealthUI();
+                updateAmmoUI();
+            }
+            
+            // 更新血量UI
+            function updateHealthUI() {
+                const healthPercent = (player.health / player.maxHealth) * 100;
+                document.getElementById('healthFill').style.width = `${healthPercent}%`;
+                document.getElementById('healthText').textContent = `${Math.max(0, player.health)} / ${player.maxHealth}`;
+            }
+            
+            // 更新弹药UI
+            function updateAmmoUI() {
+                const weapon = weaponDefinitions[player.currentWeapon];
+                const ammoPercent = (player.currentAmmo / weapon.magazineSize) * 100;
+                document.getElementById('ammoFill').style.width = `${ammoPercent}%`;
+                document.getElementById('ammoText').textContent = `弹药: ${player.currentAmmo} / ${weapon.magazineSize}`;
+            }
+            
+            // 游戏主循环
+            function gameLoop(timestamp) {
+                if (!game.pause && !game.gameOver && !game.upgradeMode) {
+                    const deltaTime = timestamp - game.lastTime;
+                    game.lastTime = timestamp;
+                    
+                    updatePlayerDirection();
+                    updatePlayer();
+                    updateBullets();
+                    updateZombies();
+                }
+                
+                drawGame();
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // 事件监听
+            document.addEventListener('keydown', (e) => {
+                keys[e.key.toLowerCase()] = true;
+                
+                switch(e.key.toLowerCase()) {
+                    case 'v':
+                        if (!game.gameOver) {
+                            game.upgradeMode = true;
+                            game.pause = true;
+                            window.upgradeRects = [];
+                        }
+                        break;
+                        
+                    case 'p':
+                        if (!game.gameOver && !game.upgradeMode) {
+                            game.pause = !game.pause;
+                            document.getElementById('gamePauseBtn').textContent = game.pause ? '继续 (P)' : '暂停 (P)';
+                        }
+                        break;
+                        
+                    case 'escape':
+                        if (game.upgradeMode) {
+                            game.upgradeMode = false;
+                            game.pause = false;
+                            document.getElementById('gamePauseBtn').textContent = '暂停 (P)';
+                        }
+                        break;
+                        
+                    case 'r':
+                        const weapon = weaponDefinitions[player.currentWeapon];
+                        if (!player.isReloading && player.currentAmmo < weapon.magazineSize && weapon.canReload) {
+                            startReload();
+                        }
+                        break;
+                }
+                
+                if (game.gameOver && (e.key === 'r' || e.key === 'R')) {
+                    init();
+                }
+            });
+            
+            document.addEventListener('keyup', (e) => {
+                keys[e.key.toLowerCase()] = false;
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left;
+                mouse.y = e.clientY - rect.top;
+            });
+            
+            canvas.addEventListener('mousedown', (e) => {
+                mouse.down = true;
+                
+                if (game.gameOver) {
+                    init();
+                    return;
+                }
+                
+                if (game.upgradeMode && window.upgradeRects) {
+                    const rect = canvas.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    const clickY = e.clientY - rect.top;
+                    
+                    for (let i = 0; i < window.upgradeRects.length; i++) {
+                        const upgradeRect = window.upgradeRects[i];
+                        if (upgradeRect && 
+                            clickX >= upgradeRect.x && clickX <= upgradeRect.x + upgradeRect.width &&
+                            clickY >= upgradeRect.y && clickY <= upgradeRect.y + upgradeRect.height) {
+                            
+                            if (upgradeRect.canUpgrade) {
+                                switch(i) {
+                                    case 0:
+                                        player.fireRateMultiplier += 0.5;
+                                        player.fireRateLevel++;
+                                        break;
+                                    case 1:
+                                        player.bulletsPerShot++;
+                                        player.bulletsLevel++;
+                                        break;
+                                    case 2:
+                                        if (player.guns < 5) {
+                                            player.guns++;
+                                            player.gunsLevel++;
+                                        }
+                                        break;
+                                    case 3:
+                                        player.maxHealth += 20;
+                                        player.health += 20;
+                                        player.healthLevel++;
+                                        break;
+                                }
+                                
+                                game.attributePoints--;
+                                
+                                updateUI();
+                                
+                                window.upgradeRects = [];
+                            }
+                            break;
+                        }
+                    }
+                }
+            });
+            
+            canvas.addEventListener('mouseup', () => {
+                mouse.down = false;
+            });
+            
+            canvas.addEventListener('mouseleave', () => {
+                mouse.down = false;
+            });
+            
+            document.getElementById('upgradeAttributeBtn').addEventListener('click', () => {
+                if (!game.gameOver) {
+                    game.upgradeMode = true;
+                    game.pause = true;
+                    window.upgradeRects = [];
+                }
+            });
+            
+            document.getElementById('gamePauseBtn').addEventListener('click', () => {
+                if (!game.gameOver && !game.upgradeMode) {
+                    game.pause = !game.pause;
+                    document.getElementById('gamePauseBtn').textContent = game.pause ? '继续 (P)' : '暂停 (P)';
+                }
+            });
+            
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                init();
+            });
+            
+            document.getElementById('helpBtn').addEventListener('click', () => {
+                alert("游戏帮助：\n\n移动：WASD或方向键\n射击：鼠标左键\n装填：R键（仅手枪）\n升级属性：V键（游戏暂停）\n暂停/继续：P键\n\n初始武器：手枪（永久武器，可装填）\n武器掉落：击杀丧尸随机掉落武器\n\n特殊武器效果：\n- 冲锋枪：超快射速\n- 火箭筒：范围秒杀\n- 霰弹枪：一次多发\n- 步枪：高伤害\n- 机枪：大弹匣\n\n属性点：每击杀50丧尸获得1属性点");
+            });
+            
+            document.getElementById('upgradeFireRate').addEventListener('click', () => {
+                if (game.attributePoints > 0) {
+                    player.fireRateMultiplier += 0.5;
+                    player.fireRateLevel++;
+                    game.attributePoints--;
+                    updateUI();
+                }
+            });
+            
+            document.getElementById('upgradeBullets').addEventListener('click', () => {
+                if (game.attributePoints > 0) {
+                    player.bulletsPerShot++;
+                    player.bulletsLevel++;
+                    game.attributePoints--;
+                    updateUI();
+                }
+            });
+            
+            document.getElementById('upgradeGuns').addEventListener('click', () => {
+                if (game.attributePoints > 0 && player.guns < 5) {
+                    player.guns++;
+                    player.gunsLevel++;
+                    game.attributePoints--;
+                    updateUI();
+                }
+            });
+            
+            document.getElementById('upgradeHealth').addEventListener('click', () => {
+                if (game.attributePoints > 0) {
+                    player.maxHealth += 20;
+                    player.health += 20;
+                    player.healthLevel++;
+                    game.attributePoints--;
+                    updateUI();
+                }
+            });
+            
+            init();
+            requestAnimationFrame(gameLoop);
+            
+            updateUI();
+        });
+    </script>
+</body>
+</html>
